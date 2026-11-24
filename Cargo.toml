@@ -1,0 +1,17 @@
+[package]
+name = "prompt_editor"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Its own workspace: the agent builds it as a dependency, from RIG_HOME.
+[workspace]
+
+[dependencies]
+rig-harness = "0.47.0"
+rig-tui = "0.47.0"
+tempfile = "3"
+shlex = "2"
+# Bevy's Component and Resource derives need a direct dependency.
+bevy_ecs = { version = "=0.20.1", default-features = false }
+serde = { version = "1", features = ["derive"] }
