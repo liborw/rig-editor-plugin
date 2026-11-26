@@ -1,8 +1,11 @@
-//! Edit the current prompt in an external editor, by default with Ctrl+G.
+//! Edit the current draft with Ctrl+G, or use /edit-last to turn the last message into a draft.
 
 use std::{io::Write, process::Command};
 
-use rig_harness::prelude::*;
+use rig_harness::{
+    prelude::*,
+    rig_core::{conversation::is_attachment_text, message::Message},
+};
 use rig_tui::{
     AppKeyBindingsExt, Editor, KeyBinding, KeyPress, KeyPressed, Keys, MainEditor, MainInput,
     RunInTerminal, TerminalExit,
@@ -73,7 +76,15 @@ impl EditorSettings {
 }
 
 #[derive(Component)]
-struct Draft(NamedTempFile);
+struct Draft {
+    file: NamedTempFile,
+    target: Target,
+}
+
+enum Target {
+    Input,
+    LastMessage { original_text: String },
+}
 
 impl Plugin for RigEditorPlugin {
     fn build(&self, app: &mut App) {
@@ -82,6 +93,11 @@ impl Plugin for RigEditorPlugin {
         app.add_key_binding(
             KeyBinding::new(key, "Edit prompt in an external editor"),
             edit,
+        );
+        app.add_command(
+            "edit-last",
+            "Edit a copy of the last conversation message as a new prompt",
+            edit_last,
         );
         // The TUI runs the editor in PostUpdate. Apply its result before the
         // next frame can process any more input.
@@ -100,6 +116,90 @@ fn edit(
     if !drafts.is_empty() {
         return;
     }
+    open_editor(
+        &settings,
+        input.text(),
+        Target::Input,
+        &mut commands,
+        &mut notices,
+    );
+}
+
+fn user_text(part: &UserContent) -> Option<&str> {
+    part.as_text().filter(|text| !is_attachment_text(text))
+}
+
+fn message_text(message: &Message) -> String {
+    match message {
+        Message::System { content } => content.clone(),
+        Message::User { content } => content
+            .iter()
+            .filter_map(user_text)
+            .collect::<Vec<_>>()
+            .join("\n\n"),
+        Message::Assistant(reply) => reply.text(),
+    }
+}
+
+fn edit_last(
+    In(args): In<NoArgs>,
+    input: Query<(), With<MainEditor>>,
+    settings: Res<EditorSettings>,
+    conversations: Query<(&Conversation, Has<ActiveTurn>)>,
+    drafts: Query<(), With<Draft>>,
+    mut commands: Commands,
+    mut notices: MessageWriter<Notice>,
+) {
+    let agent = args.agent;
+    if input.single().is_err() {
+        notices.write(Notice::error(agent, "/edit-last needs the terminal view."));
+        return;
+    }
+    if !drafts.is_empty() {
+        return;
+    }
+    let Ok((conversation, busy)) = conversations.get(agent) else {
+        notices.write(Notice::info(
+            agent,
+            "There is no conversation message to edit.",
+        ));
+        return;
+    };
+    if busy {
+        notices.write(Notice::info(
+            agent,
+            "Wait for the current turn to finish before editing.",
+        ));
+        return;
+    }
+    let Some(entry) = conversation.entries().next_back() else {
+        notices.write(Notice::info(
+            agent,
+            "There is no conversation message to edit.",
+        ));
+        return;
+    };
+    let text = message_text(entry.message);
+    if text.trim().is_empty() {
+        notices.write(Notice::info(
+            agent,
+            "The last message has no editable text.",
+        ));
+        return;
+    }
+    let target = Target::LastMessage {
+        original_text: text.clone(),
+    };
+    open_editor(&settings, &text, target, &mut commands, &mut notices);
+}
+
+fn open_editor(
+    settings: &EditorSettings,
+    text: &str,
+    target: Target,
+    commands: &mut Commands,
+    notices: &mut MessageWriter<Notice>,
+) {
     let prepare = || -> Result<_, String> {
         let mut command = settings.command()?;
         let mut file = tempfile::Builder::new()
@@ -107,10 +207,10 @@ fn edit(
             .suffix(".md")
             .tempfile()
             .map_err(|error| error.to_string())?;
-        file.write_all(input.text().as_bytes())
+        file.write_all(text.as_bytes())
             .map_err(|error| error.to_string())?;
         command.arg(file.path());
-        Ok((RunInTerminal(command), Draft(file)))
+        Ok((RunInTerminal(command), Draft { file, target }))
     };
     match prepare() {
         Ok(draft) => {
@@ -131,7 +231,7 @@ fn take_draft(
     mut commands: Commands,
     mut notices: MessageWriter<Notice>,
 ) {
-    for (run, exit, Draft(file)) in &done {
+    for (run, exit, Draft { file, target }) in &done {
         if let Some(why) = exit.failure() {
             notices.write(Notice::error(
                 None,
@@ -139,8 +239,15 @@ fn take_draft(
             ));
         } else {
             match std::fs::read_to_string(file.path()) {
-                Ok(text) if text != input.text() => input.set(text),
-                Ok(_) => (),
+                Ok(text) => match target {
+                    Target::Input if text != input.text() => input.set(text),
+                    Target::LastMessage { original_text }
+                        if text != *original_text && !text.trim().is_empty() =>
+                    {
+                        input.set(text);
+                    }
+                    _ => (),
+                },
                 Err(error) => {
                     notices.write(Notice::error(
                         None,

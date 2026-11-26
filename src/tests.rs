@@ -67,7 +67,7 @@ fn updates_only_after_successful_editor_exit() {
         });
         world.flush();
         let (run, draft) = world.query::<(Entity, &Draft)>().single(world).unwrap();
-        let path = draft.0.path().to_owned();
+        let path = draft.file.path().to_owned();
         let before = world.get::<Editor>(input_id).unwrap().text();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
         std::fs::write(&path, if i == 2 { "" } else { "edited\n雪\n" }).unwrap();
@@ -79,6 +79,53 @@ fn updates_only_after_successful_editor_exit() {
             app.world().get::<Editor>(input_id).unwrap().text(),
             expected
         );
+        assert!(!path.exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn edit_last_puts_the_edited_reply_in_the_draft_without_changing_history() {
+    use rig_harness::rig_ecs::AgentPlugin;
+
+    let mut app = App::new();
+    app.add_plugins(AgentPlugin)
+        .insert_resource(Settings::from_toml("[prompt_editor]\neditor = 'true'"))
+        .add_plugins(RigEditorPlugin);
+    let world = app.world_mut();
+    let mut input = Editor::default();
+    input.set("unsent draft");
+    let input_id = world.spawn((MainEditor, input)).id();
+    let mut conversation = Conversation::default();
+    conversation.push(Message::user("last question"));
+    let reply = conversation.push(Message::assistant("last reply"));
+    let source = world.spawn(conversation).id();
+
+    for (program, saved, expected) in [
+        ("false", "discarded", "unsent draft"),
+        ("true", "last reply", "unsent draft"),
+        ("true", "", "unsent draft"),
+        ("true", "revised\n雪", "revised\n雪"),
+    ] {
+        let world = app.world_mut();
+        world.trigger(RunCommand::new(source, "edit-last"));
+        world.flush();
+        let (run, draft) = world.query::<(Entity, &Draft)>().single(world).unwrap();
+        let path = draft.file.path().to_owned();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "last reply");
+        std::fs::write(&path, saved).unwrap();
+        let status = Command::new(program).status().unwrap();
+        world.entity_mut(run).insert(TerminalExit(Ok(status)));
+        app.update();
+
+        let world = app.world();
+        let conversation = world.get::<Conversation>(source).unwrap();
+        assert_eq!(conversation.messages().len(), 2);
+        assert_eq!(*conversation.messages()[0], Message::user("last question"));
+        let entry = conversation.entries().next_back().unwrap();
+        assert_eq!(entry.id, reply);
+        assert_eq!(*entry.message, Message::assistant("last reply"));
+        assert_eq!(world.get::<Editor>(input_id).unwrap().text(), expected);
         assert!(!path.exists());
     }
 }

@@ -1,6 +1,6 @@
 # Prompt Editor for Rig
 
-Edit your unsent draft or the last message in the current conversation using an external editor from Rig’s terminal UI.
+Use an external editor from Rig’s terminal UI to edit your unsent draft or start a draft from the last conversation message.
 
 ## Installation
 
@@ -18,9 +18,9 @@ If Rig is already running, use `/reload` instead of starting a new session. `rig
 | Action | What it edits |
 | --- | --- |
 | **Ctrl+G** | Opens your unsent draft. Save and exit to put the edited text back into the input without sending it. Saving an empty file clears the draft. |
-| **`/edit-last`** | Opens the last message in the current conversation, not the draft. Save and exit to update that message in place. Attachments, tool calls, and tool results are preserved. |
+| **`/edit-last`** | Opens a copy of the last conversation message’s text. Save a change and exit to replace the draft without sending it. Conversation history stays unchanged. |
 
-`/edit-last` requires the current turn to be finished and the last message to contain editable text. It ignores blank edits and won’t overwrite the message if the conversation changed while the editor was open.
+`/edit-last` requires the current turn to be finished and the last message to contain editable text. Blank or unchanged edits leave the draft alone.
 
 Both actions open a temporary Markdown file. Quit without saving to keep the original. If the editor fails or Rig can’t read the file afterward, the original is kept.
 
