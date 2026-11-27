@@ -1,13 +1,15 @@
-# Prompt Editor for Rig
+# rig-editor-plugin
 
 Use an external editor from Rig’s terminal UI to edit your unsent draft or start a draft from the last conversation message.
 
 ## Installation
 
+If you registered the plugin under its old name, run `rig plugin remove prompt_editor::RigEditorPlugin` first. Keep your `[prompt_editor]` settings as-is.
+
 From this repository, register the plugin and start Rig:
 
 ```sh
-rig plugin add prompt_editor::RigEditorPlugin --path .
+rig plugin add rig_editor_plugin::RigEditorPlugin --crate rig-editor-plugin --path .
 rig
 ```
 
