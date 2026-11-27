@@ -2,6 +2,13 @@
 
 Use an external editor from Rig’s terminal UI to edit your unsent draft or start a draft from the last conversation message.
 
+## Features
+
+- **Edit Prompt** (**Ctrl+G** by default): Open your unsent draft in an external editor. Save and exit to put the edited text back into the input without sending it. Saving an empty file clears the draft.
+- **Edit Last** (`/edit-last`): Open a copy of the last conversation message’s text. Save a change and exit to replace the draft without sending it or changing conversation history. The current turn must be finished, and the message must contain editable text. Blank or unchanged edits leave the draft alone.
+
+Both actions open a temporary Markdown file. Quit without saving to keep the original. If the editor fails or Rig can’t read the file afterward, the original is kept.
+
 ## Installation
 
 If you registered the plugin under its old name, run `rig plugin remove prompt_editor::RigEditorPlugin` first. Keep your `[prompt_editor]` settings as-is.
@@ -16,17 +23,6 @@ rig
 For a local checkout, run the same `rig plugin add` command from the repository directory with `--path .` instead of `--git <url>`.
 
 If Rig is already running, use `/reload` instead of starting a new session. `rig plugin list` shows whether the plugin is enabled.
-
-## Features
-
-| Feature | Shortcut or command | What it does |
-| --- | --- | --- |
-| **Edit Prompt** | **Ctrl+G** by default | Opens your unsent draft. Save and exit to put the edited text back into the input without sending it. Saving an empty file clears the draft. |
-| **Edit Last** | **`/edit-last`** | Opens a copy of the last conversation message’s text. Save a change and exit to replace the draft without sending it. Conversation history stays unchanged. |
-
-`/edit-last` requires the current turn to be finished and the last message to contain editable text. Blank or unchanged edits leave the draft alone.
-
-Both actions open a temporary Markdown file. Quit without saving to keep the original. If the editor fails or Rig can’t read the file afterward, the original is kept.
 
 ## Configuration
 
