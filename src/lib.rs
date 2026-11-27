@@ -14,7 +14,7 @@ use serde::{Deserialize, Deserializer, de};
 use tempfile::NamedTempFile;
 
 #[derive(Default)]
-pub struct RigEditorPlugin;
+pub struct EditorPlugin;
 
 #[derive(Resource, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -86,9 +86,9 @@ enum Target {
     LastMessage { original_text: String },
 }
 
-impl Plugin for RigEditorPlugin {
+impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
-        app.add_setting::<EditorSettings>("prompt_editor");
+        app.add_setting::<EditorSettings>("rig_editor_plugin");
         let key = app.world().resource::<EditorSettings>().key.clone();
         app.add_key_binding(
             KeyBinding::new(key, "Edit prompt in an external editor"),

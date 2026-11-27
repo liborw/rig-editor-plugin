@@ -1,5 +1,5 @@
 [package]
-name = "rig-editor-plugin"
+name = "rig_editor"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"

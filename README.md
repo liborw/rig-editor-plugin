@@ -11,12 +11,12 @@ Both actions open a temporary Markdown file. Quit without saving to keep the ori
 
 ## Installation
 
-If you registered the plugin under its old name, run `rig plugin remove prompt_editor::RigEditorPlugin` first. Keep your `[prompt_editor]` settings as-is.
+If you registered an earlier version, remove its registration first: run `rig plugin remove rig_editor_plugin::RigEditorPlugin` (or `rig plugin remove prompt_editor::RigEditorPlugin` for the original name).
 
 Install directly from GitHub and start Rig:
 
 ```sh
-rig plugin add rig_editor_plugin::RigEditorPlugin --crate rig-editor-plugin --git https://github.com/liborw/rig-editor-plugin.git
+rig plugin add rig_editor::EditorPlugin --git https://github.com/liborw/rig-editor-plugin.git
 rig
 ```
 
@@ -26,10 +26,10 @@ If Rig is already running, use `/reload` instead of starting a new session. `rig
 
 ## Configuration
 
-Add a `[prompt_editor]` section to `$RIG_HOME/settings.toml` (`~/.rig/settings.toml` by default). Both options are optional:
+Add a `[rig_editor_plugin]` section to `$RIG_HOME/settings.toml` (`~/.rig/settings.toml` by default). If you already have a `[prompt_editor]` section, rename it and keep its values. Both options are optional:
 
 ```toml
-[prompt_editor]
+[rig_editor_plugin]
 key = "f5"
 editor = "nvim"
 ```

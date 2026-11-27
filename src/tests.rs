@@ -7,12 +7,12 @@ fn default_and_custom_settings() {
     assert!(settings.editor.is_none());
 
     let settings = Settings::from_toml(
-        r#"[prompt_editor]
+        r#"[rig_editor_plugin]
 key = "f5"
 editor = '"/path with spaces/editor" --wait'
 "#,
     )
-    .get::<EditorSettings>("prompt_editor")
+    .get::<EditorSettings>("rig_editor_plugin")
     .unwrap();
     assert_eq!(settings.key.to_string(), "f5");
     let command = settings.command().unwrap();
@@ -27,8 +27,8 @@ fn rejects_invalid_settings() {
         r#"editor = "  ""#,
         r#"editor = '"vim'"#,
     ] {
-        let settings = Settings::from_toml(&format!("[prompt_editor]\n{entry}"));
-        assert!(settings.get::<EditorSettings>("prompt_editor").is_err());
+        let settings = Settings::from_toml(&format!("[rig_editor_plugin]\n{entry}"));
+        assert!(settings.get::<EditorSettings>("rig_editor_plugin").is_err());
     }
 }
 
@@ -37,10 +37,10 @@ fn rejects_invalid_settings() {
 fn updates_only_after_successful_editor_exit() {
     let mut app = App::new();
     app.insert_resource(Settings::from_toml(
-        "[prompt_editor]\nkey = 'f5'\neditor = 'true'",
+        "[rig_editor_plugin]\nkey = 'f5'\neditor = 'true'",
     ))
     .add_message::<Notice>()
-    .add_plugins(RigEditorPlugin);
+    .add_plugins(EditorPlugin);
     let world = app.world_mut();
     let mut input = Editor::default();
     input.set("initial\ndraft");
@@ -90,8 +90,8 @@ fn edit_last_puts_the_edited_reply_in_the_draft_without_changing_history() {
 
     let mut app = App::new();
     app.add_plugins(AgentPlugin)
-        .insert_resource(Settings::from_toml("[prompt_editor]\neditor = 'true'"))
-        .add_plugins(RigEditorPlugin);
+        .insert_resource(Settings::from_toml("[rig_editor_plugin]\neditor = 'true'"))
+        .add_plugins(EditorPlugin);
     let world = app.world_mut();
     let mut input = Editor::default();
     input.set("unsent draft");
