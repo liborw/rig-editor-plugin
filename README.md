@@ -6,21 +6,23 @@ Use an external editor from Rig’s terminal UI to edit your unsent draft or sta
 
 If you registered the plugin under its old name, run `rig plugin remove prompt_editor::RigEditorPlugin` first. Keep your `[prompt_editor]` settings as-is.
 
-From this repository, register the plugin and start Rig:
+Install directly from GitHub and start Rig:
 
 ```sh
-rig plugin add rig_editor_plugin::RigEditorPlugin --crate rig-editor-plugin --path .
+rig plugin add rig_editor_plugin::RigEditorPlugin --crate rig-editor-plugin --git https://github.com/liborw/rig-editor-plugin.git
 rig
 ```
 
+For a local checkout, run the same `rig plugin add` command from the repository directory with `--path .` instead of `--git <url>`.
+
 If Rig is already running, use `/reload` instead of starting a new session. `rig plugin list` shows whether the plugin is enabled.
 
-## Usage
+## Features
 
-| Action | What it edits |
-| --- | --- |
-| **Ctrl+G** | Opens your unsent draft. Save and exit to put the edited text back into the input without sending it. Saving an empty file clears the draft. |
-| **`/edit-last`** | Opens a copy of the last conversation message’s text. Save a change and exit to replace the draft without sending it. Conversation history stays unchanged. |
+| Feature | Shortcut or command | What it does |
+| --- | --- | --- |
+| **Edit Prompt** | **Ctrl+G** by default | Opens your unsent draft. Save and exit to put the edited text back into the input without sending it. Saving an empty file clears the draft. |
+| **Edit Last** | **`/edit-last`** | Opens a copy of the last conversation message’s text. Save a change and exit to replace the draft without sending it. Conversation history stays unchanged. |
 
 `/edit-last` requires the current turn to be finished and the last message to contain editable text. Blank or unchanged edits leave the draft alone.
 
