@@ -20,7 +20,7 @@ pub struct EditorPlugin;
 #[serde(default, deny_unknown_fields)]
 struct EditorSettings {
     #[serde(deserialize_with = "parse_keys")]
-    key: Keys,
+    edit_prompt_shortcut: Keys,
     #[serde(deserialize_with = "parse_editor")]
     editor: Option<Vec<String>>,
 }
@@ -28,7 +28,7 @@ struct EditorSettings {
 impl Default for EditorSettings {
     fn default() -> Self {
         Self {
-            key: KeyPress::ctrl('g').into(),
+            edit_prompt_shortcut: KeyPress::ctrl('g').into(),
             editor: None,
         }
     }
@@ -89,9 +89,13 @@ enum Target {
 impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
         app.add_setting::<EditorSettings>("rig_editor_plugin");
-        let key = app.world().resource::<EditorSettings>().key.clone();
+        let shortcut = app
+            .world()
+            .resource::<EditorSettings>()
+            .edit_prompt_shortcut
+            .clone();
         app.add_key_binding(
-            KeyBinding::new(key, "Edit prompt in an external editor"),
+            KeyBinding::new(shortcut, "Edit prompt in an external editor"),
             edit,
         );
         app.add_command(

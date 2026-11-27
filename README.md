@@ -20,23 +20,32 @@ rig plugin add rig_editor::EditorPlugin --git https://github.com/liborw/rig-edit
 rig
 ```
 
-For a local checkout, run the same `rig plugin add` command from the repository directory with `--path .` instead of `--git <url>`.
+To install from a local checkout:
+
+```sh
+git clone https://github.com/liborw/rig-editor-plugin.git
+cd rig-editor-plugin
+rig plugin add rig_editor::EditorPlugin --path .
+rig
+```
+
+If you already have a local checkout, skip `git clone` and run the remaining commands from its parent directory.
 
 If Rig is already running, use `/reload` instead of starting a new session. `rig plugin list` shows whether the plugin is enabled.
 
 ## Configuration
 
-Add a `[rig_editor_plugin]` section to `$RIG_HOME/settings.toml` (`~/.rig/settings.toml` by default). If you already have a `[prompt_editor]` section, rename it and keep its values. Both options are optional:
+Add a `[rig_editor_plugin]` section to `$RIG_HOME/settings.toml` (`~/.rig/settings.toml` by default). If you already have a `[prompt_editor]` section, rename it to `[rig_editor_plugin]`. If you set `key`, rename it to `edit_prompt_shortcut` and keep its value. Both options are optional:
 
 ```toml
 [rig_editor_plugin]
-key = "f5"
+edit_prompt_shortcut = "f5"
 editor = "nvim"
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `key` | `"ctrl+g"` | Rig key binding for editing the unsent draft. It does not change `/edit-last`. |
+| `edit_prompt_shortcut` | `"ctrl+g"` | Rig key binding for editing the unsent draft. It does not change `/edit-last`. |
 | `editor` | `$EDITOR`, then `vi` | Editor command for both actions. If omitted, the plugin uses `$EDITOR` when it is nonblank, or `vi` otherwise. |
 
 The editor command can include arguments, such as `"code --wait"`. Quoting groups arguments, but the command runs directly without a shell, so shell expansions, pipes, and redirections do not apply. The plugin appends the temporary file path as the final argument. If your editor normally returns immediately, use its wait option so Rig reads the file after you finish editing.

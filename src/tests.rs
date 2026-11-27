@@ -3,18 +3,18 @@ use super::*;
 #[test]
 fn default_and_custom_settings() {
     let settings = EditorSettings::default();
-    assert_eq!(settings.key.presses(), &[KeyPress::ctrl('g')]);
+    assert_eq!(settings.edit_prompt_shortcut.presses(), &[KeyPress::ctrl('g')]);
     assert!(settings.editor.is_none());
 
     let settings = Settings::from_toml(
         r#"[rig_editor_plugin]
-key = "f5"
+edit_prompt_shortcut = "f5"
 editor = '"/path with spaces/editor" --wait'
 "#,
     )
     .get::<EditorSettings>("rig_editor_plugin")
     .unwrap();
-    assert_eq!(settings.key.to_string(), "f5");
+    assert_eq!(settings.edit_prompt_shortcut.to_string(), "f5");
     let command = settings.command().unwrap();
     assert_eq!(command.get_program(), "/path with spaces/editor");
     assert_eq!(command.get_args().collect::<Vec<_>>(), ["--wait"]);
@@ -23,7 +23,8 @@ editor = '"/path with spaces/editor" --wait'
 #[test]
 fn rejects_invalid_settings() {
     for entry in [
-        r#"key = "ctrl+unknown""#,
+        r#"edit_prompt_shortcut = "ctrl+unknown""#,
+        r#"key = "f5""#,
         r#"editor = "  ""#,
         r#"editor = '"vim'"#,
     ] {
@@ -37,7 +38,7 @@ fn rejects_invalid_settings() {
 fn updates_only_after_successful_editor_exit() {
     let mut app = App::new();
     app.insert_resource(Settings::from_toml(
-        "[rig_editor_plugin]\nkey = 'f5'\neditor = 'true'",
+        "[rig_editor_plugin]\nedit_prompt_shortcut = 'f5'\neditor = 'true'",
     ))
     .add_message::<Notice>()
     .add_plugins(EditorPlugin);
