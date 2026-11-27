@@ -2,6 +2,7 @@
 name = "rig-editor-plugin"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 publish = false
 
 # Its own workspace: the agent builds it as a dependency, from RIG_HOME.
